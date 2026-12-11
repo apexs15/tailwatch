@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAILWATCH — Long-Tail Solana Token Risk Agent</title>
+<meta name="description" content="An agent that researches long-tail Solana tokens and wallets with CoinGecko onchain data and produces transparent risk briefs.">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁️</text></svg>">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">👁️</div>
+    <div>
+      <h1>TAILWATCH</h1>
+      <p>Long-tail Solana token risk agent · CoinGecko onchain data</p>
+    </div>
+  </div>
+  <div class="head-right">
+    <span id="mode-badge" class="badge">…</span>
+    <button id="phantom-btn" class="btn ghost" title="Read-only: fills your wallet address, never signs anything">Connect Phantom</button>
+  </div>
+</header>
+
+<div id="demo-banner" class="demo-banner hidden">
+  ⚠ DEMO DATA — recorded fixtures, not live markets. Add a CoinGecko API key
+  (<code>COINGECKO_API_KEY</code>) for live data.
+</div>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="brief">Token Risk Brief</button>
+  <button class="tab" data-tab="wallet">Wallet Exposure</button>
+  <button class="tab" data-tab="trending">Trending Discovery</button>
+  <button class="tab" data-tab="watch">Watchlist &amp; Alerts <span id="alert-count" class="pill hidden">0</span></button>
+</nav>
+
+<main>
+  <!-- BRIEF -->
+  <section id="tab-brief" class="panel active">
+    <form id="brief-form" class="search-row">
+      <input id="brief-input" type="text" spellcheck="false" autocomplete="off"
+             placeholder="Paste a Solana token mint address…">
+      <button class="btn primary" type="submit">Run risk brief</button>
+    </form>
+    <div class="quick" id="brief-quick"></div>
+    <div id="brief-out" class="out">
+      <p class="hint">The agent fetches CoinGecko onchain token + pool data, then scores
+      liquidity depth, FDV/liquidity, pool concentration, 24h move and volume/liquidity —
+      with every step logged. Pick a token above or paste a mint.</p>
+    </div>
+  </section>
+
+  <!-- WALLET -->
+  <section id="tab-wallet" class="panel">
+    <form id="wallet-form" class="search-row">
+      <input id="wallet-input" type="text" spellcheck="false" autocomplete="off"
+             placeholder="Paste a Solana wallet address…">
+      <button class="btn primary" type="submit">Scan exposure</button>
+    </form>
+    <div id="wallet-out" class="out">
+      <p class="hint">Reads holdings via Solana RPC (<code>getTokenAccountsByOwner</code>),
+      prices them with CoinGecko onchain data, and measures how much of the portfolio
+      sits in low-liquidity long-tail tokens you may not be able to exit.</p>
+    </div>
+  </section>
+
+  <!-- TRENDING -->
+  <section id="tab-trending" class="panel">
+    <div class="row-between">
+      <h2>Trending Solana pools — momentum vs risk</h2>
+      <button id="trending-refresh" class="btn ghost">Refresh</button>
+    </div>
+    <div id="trending-out" class="out"><p class="hint">Loading…</p></div>
+  </section>
+
+  <!-- WATCH -->
+  <section id="tab-watch" class="panel">
+    <div class="row-between wrap">
+      <h2>Watchlist anomaly alerts</h2>
+      <div class="watch-controls">
+        <label>Price move ≥ <input id="th-price" type="number" value="10" min="1" max="90">%</label>
+        <label>Liquidity drop ≥ <input id="th-liq" type="number" value="15" min="1" max="90">%</label>
+        <label>Poll
+          <select id="poll-interval">
+            <option value="10">10s</option>
+            <option value="30">30s</option>
+            <option value="60" selected>60s</option>
+          </select>
+        </label>
+        <button id="watch-toggle" class="btn primary">Start agent</button>
+        <button id="watch-poll-now" class="btn ghost">Poll now</button>
+      </div>
+    </div>
+    <p class="hint">Add tokens from a brief or the trending table. The agent polls CoinGecko
+    and raises an alert when price moves or liquidity drains past your thresholds.</p>
+    <div id="watch-list" class="out"></div>
+    <h3>Alert feed</h3>
+    <div id="alert-feed" class="out"><p class="hint">No alerts yet.</p></div>
+  </section>
+</main>
+
+<footer>
+  <p>Built for the Superteam × CoinGecko “Long Tail” hackathon · Data: CoinGecko API
+  (onchain / GeckoTerminal) + Solana JSON-RPC · Not financial advice — a risk brief is
+  a starting point, not a verdict on your money.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
